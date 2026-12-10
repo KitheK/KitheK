@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/ascii-hero.svg" width="100%" alt="Kithe Kisia, Software Engineer, UBC: the GitHub avatar as an ASCII portrait in a Mucha-style ring with blossoms, the name set as an ASCII poster with an illuminated K, and the recent projects: Vehicle Model, Dyno, Sierra, Conductor, CodeSweep"></p>
+<p align="center"><img src="assets/ascii-hero.svg" width="100%" alt="Kithe Kisia, Software Engineer, UBC: the GitHub avatar as an ASCII portrait in a Mucha-style ring with blossoms, the name Kithe drawn in ASCII as an Italianno script with a light-blue shadow, and the recent projects: Vehicle Model, Dyno, Sierra, Conductor, CodeSweep"></p>
 
 <p align="center"><sub><kbd>↗ open live</kbd> <a href="https://499team1.com">499team1.com</a> · <kbd>↗ open</kbd> <a href="https://devpost.com/software/code-sweep">Devpost</a> · <kbd>↗ open live</kbd> <a href="https://kithek.github.io/KitheK/site/">live pages</a> · <kbd>▸ every card, figure and still below is a link</kbd></sub></p>
 
