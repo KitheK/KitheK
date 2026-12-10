@@ -42,3 +42,56 @@ Kithe rejected the navy name card and the blue system: "make it look like the re
 ## v8 (Dec 9 2026)
 - The ASCII name art in the top card (illuminated K, block "ithe"/"Kisia", vines) is scrapped. `name_type()` in generator/v6_ascii.py sets "Kithe" and "Kisia" as real outlined type in Libretto Paleologue (76 px), two separate lines, centred in the right half of the card, with a subtle fade-in (0.6 s / 1.1 s).
 - assets/ascii-name-art.svg and its PNG exports were deleted (nothing referenced them); the standalone generator no longer writes it.
+
+## Name options, round 2: real typefaces (Dec 9 2026, owner pt54u: "None of these, create other fonts that go with the style, they don't have to be ascii you can take different font types, try calligraphy or cursive")
+- Shipped files (assets/ascii-hero.svg, README.md) are untouched. The options are built from /workspace/gh-v2-work/v10/base-noname.svg, which is a copy of the hero with the two v8 Libretto name groups removed. Everything else (ASCII avatar, "SOFTWARE ENGINEER · UBC", RECENT PROJECTS chips, frame) is byte-identical to the shipped hero.
+- Every name is outlined SVG paths (harfbuzz shaping + fontTools SVGPathPen), so no webfonts are needed when GitHub shows the SVG through <img>. Scaling uses the actual ink bounding box (swashes included) and fits it into the name box x 437–856, y 22–372 with margins of 26 x / 22 y. Each name fades in (0.5 s → 1.5 s). There is no draw-on animation.
+- Colours: name in page ink #1a1a1a. The divider in options 1 and 3 is a thin rule in the accent blue #00aeef (the same blue as SOFTWARE ENGINEER · UBC), with a small diamond in the middle and dots at the ends. The hero has only one light palette, so there is no separate dark variant.
+- Files: assets/name-options-2/option-N-hero.svg, previews/name-options-2/option-N.png (2x, t = 9 s), previews/name-options-2/contact-sheet.png. Generator: /workspace/gh-v2-work/v10/build2.py (compose.py, fl.py, nf.py).
+
+| # | Font | Style |
+|---|---|---|
+| 1 | Pinyon Script | copperplate calligraphy, blue divider |
+| 2 | Great Vibes | bold flowing calligraphy with a big K swash |
+| 3 | Italianno | fine italic script, blue divider |
+| 4 | Parisienne | romantic script |
+| 5 | Cormorant Garamond Italic | chancery italic |
+| 6 | Bodoni Moda Italic | high-contrast Didone italic |
+| 7 | Cinzel Decorative | Art Nouveau decorative roman caps |
+| 8 | Poiret One | Art Deco thin geometric |
+
+### Fonts and licences (all downloaded from the google/fonts GitHub repo)
+| Font | File | Licence |
+|---|---|---|
+| Pinyon Script | PinyonScript-Regular.ttf | SIL OFL 1.1 |
+| Great Vibes | GreatVibes-Regular.ttf | SIL OFL 1.1 |
+| Italianno | Italianno-Regular.ttf | SIL OFL 1.1 |
+| Parisienne | Parisienne-Regular.ttf | SIL OFL 1.1 (Reserved Font Name) |
+| Cormorant Garamond Italic | CormorantGaramond-Italic.ttf | SIL OFL 1.1 |
+| Bodoni Moda Italic | BodoniModa-Italic.ttf | SIL OFL 1.1 |
+| Cinzel Decorative | CinzelDecorative-Regular.ttf | SIL OFL 1.1 (Reserved Font Name) |
+| Poiret One | PoiretOne-Regular.ttf | SIL OFL 1.1 |
+| Tried and not used: Monsieur La Doulaise, Mea Culpa, Herr Von Muellerhoff, Alex Brush, Allura, Rouge Script, Playfair Display Italic | | SIL OFL 1.1 |
+| Tried and not used: Tangerine | Tangerine-Regular.ttf | licence field empty in the font; not used |
+Only outlined glyph shapes are embedded, not font files. OFL allows this use.
+
+## Name options, round 3: ASCII "Kithe" in Italianno (Dec 9 2026, owner pt55u: picked round-2 option 3 (Italianno) and asked "make number 3 ascii and just have it as Kithe, Ensure that you use enhanced components/design to make it look good")
+- Shipped files (assets/ascii-hero.svg, README.md) are untouched. Built from /workspace/gh-v2-work/v10/base-noname.svg (the hero minus the v8 name); avatar, SOFTWARE ENGINEER · UBC, RECENT PROJECTS and frame are byte-identical to the shipped hero.
+- Only "Kithe". The Italianno outline is rasterised at 8 px per svg unit, then turned into character cells with the avatar's own structure-matching glyph bank (JetBrains Mono outlines, v6_ascii.to_cells logic). Cell 1.8 x 3.6 svg px, glyph size 3.0, which is half the avatar's 3.6 x 7.2 cell (glyph 6.0). Half size is needed because Italianno's thinnest strokes are about 2.7 px in the final hero; at the avatar's cell size they break into scattered characters. Coarser cells (2.4 x 4.8, 3.0 x 6.0) and a directional / \ | - override were tried and looked broken or noisy, so they were dropped.
+- Scale: the ink of "Kithe" spans 367 px, the name box width minus 26 px margins each side. The name + blue divider (the round-2 rule with diamond and end dots, width 200) are centred vertically in the box y 22–372.
+- Reveal: SMIL clip-path wipe left to right from 0.5 s to 2.1 s; the divider fades in from 2.0 s. At t = 9 s everything is complete.
+- Variants: 1 = blue (#00aeef) edge cells (cells within 1 px of the glyph boundary) + small blue corner ticks around the name box; 2 = plain ink #1a1a1a; 3 = a light-blue (#7fd0f5) copy of the characters offset 1.8 / 3.6 px behind the ink.
+- Fonts: Italianno (SIL OFL 1.1) for the source outline; JetBrains Mono (SIL OFL 1.1) for the ASCII characters. Only outlined paths are embedded.
+- Files: assets/name-options-3/variant-N-hero.svg, previews/name-options-3/variant-N.png (2x, t = 9 s), previews/name-options-3/contact-sheet.png. Generator: /workspace/gh-v2-work/v11/build3.py (mask.py, asc.py, hero3.py). The hero has a single light palette, so there is no dark-mode preview.
+
+## v10 details (9 Dec 2026)
+Recruiter-format `<details>` for Vehicle Model (2), Dyno, Sierra, Conductor (new), CodeSweep. Text lives in `generator/v10_details.py` (`python3 generator/v10_details.py write` rebuilds README.md + README-alt.md from `README-v9-prev.md` / `README-alt-v9-prev.md`). Previews: `previews/details/{light,dark,alt-light,alt-dark}-NN-*.png` via `generator/detailshot.mjs`.
+Sources: git clones in /workspace/gh-v2-work/v12 (git log/shortlog/blame), repo READMEs, Devpost, pytest run (134 passed), Libretto package/README.
+Gaps: Kithe's own commits in private capstone-team-1; "1st Place Overall" comes from card/memory not Devpost text; team sizes; whether he "leads" Dyno (old README said so; new text says "run the software side"); top speed 98 km/h and glb licence unverified.
+
+## v10b (9 Dec 2026, owner pt57u)
+- Sierra role: "Designed and built the whole app solo, end to end, in Java." (owner: built all of it). Jules-scaffold framing removed from the role line.
+- Dyno role: "Built most of the software and run the software side: ..." (owner: built the majority). Core bullet now says "Built the core (Python)".
+- CodeSweep role leads with "Built the computer vision ..." (owner). Vision bullet moved first and expanded from Kithe's vision commits (0615e9b YOLOv8n/onnxruntime handheld boxes, bd44007 MobileNet v2 alpha 0.5 classroom classes, bf249b8 whitelist water bottle/cup/book/backpack/pencil case + track-goal swap, 1479539 stale-frame drop/throttle). Caveat: git blame on the final web/src/vision tree credits teammate Brenden for the teach-as-variables pipeline (3e49f29, 4211d3f, bae0a82).
+- Stack lines are now <img> chips: assets/stack-{vehicle,dyno,sierra,conductor,codesweep}.svg, built by generator/v10_stack.py from the skills-panel chip (v6_cards.chip7 + v7_icons), outlined JetBrains Mono text, 22 px chip height. Conductor: team sentence moved to its own line with <br>.
+- PR: not created. /workspace/github-profile-v2 is not a git repository and the brief says don't push.

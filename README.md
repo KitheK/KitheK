@@ -14,12 +14,25 @@
 <p align="center"><sub><kbd>⟳ drag to orbit</kbd> click a view to open the 3D model · <kbd>↗ open live</kbd> <a href="https://vehicle-model-v2.kithekisia.workers.dev/hud.html">live HUD</a> · <kbd>↗ open live</kbd> <a href="https://kithek.github.io/fsae-ev-endurance-map/">FSAE endurance map</a></sub></p>
 
 <details>
-<summary><b>The model</b>: what is being rendered <kbd>▸ expand</kbd></summary>
+<summary><b>What I built</b>: Vehicle Model <kbd>▸ expand</kbd></summary>
 
-- `public/car.glb` from [Vehicle-Model-V2](https://github.com/KitheK/Vehicle-Model-V2): Blender-exported glTF 2.0 (from the Assetto Corsa kn5), 145 meshes, 29 PBR materials (clearcoat + specular).
-- Normalised the same way the HUD does it: nose on +X, wheelbase scaled to 1.62 m, wheels pivoted on their hubs so they turn.
-- The GIFs are headless three.js r160 renders; the [3D page](https://kithek.github.io/KitheK/site/car/) loads a meshopt + WebP copy (5.6 MB instead of 20.7 MB).
-- Colours: EV1 body `#1a1a1a`, cyan `#00aeef`, lime `#d4ff00`, white `#f4f4f4` (from the project's `qss_viz.py`).
+**A lap-time simulator for UBCO Motorsports' 2026 Formula SAE electric car.** Feed it a car spreadsheet and a track map; it predicts the lap and replays it on satellite imagery.
+
+**My role:** Built and shipped end to end (36 of the repo's 38 commits), directing Cursor's AI coding agent for much of the code. A teammate added the tyre overlay.
+
+**What I built**
+- **Extended an open-source engine.** Added an `fsae-6dof` car to the C++ [fastest-lap](https://github.com/juanmanzanero/fastest-lap): EV motor, regen, aero, heating tyres, 18 unit tests.
+- **Built the lap tooling.** Python turns Excel car and track workbooks into simulator input and solves the lap in three passes.
+- **Built the live HUD.** Satellite map, a 3D car with turning wheels, and synced speed, throttle and brake traces.
+- **Added Studio.** Upload a workbook, run the lap in the browser (Pyodide) and rank setups.
+- **Deployed it** on Cloudflare Workers.
+
+**Stack:** <img src="assets/stack-vehicle.svg" width="539" height="24" alt="Vehicle Model stack: C++, Python, three.js, Leaflet, Pyodide, Cloudflare Workers">
+
+**Outcome:** The default lap (FSAE Endurance 2026, 1,224.9 m) simulates at **102.16 s**: model output, not a measured lap. v1.0.0 shipped Nov 2026.
+
+<kbd>↗ open live</kbd> [Live HUD](https://vehicle-model-v2.kithekisia.workers.dev/hud.html) · <kbd>↗ open</kbd> [Repo](https://github.com/KitheK/Vehicle-Model-V2) · <kbd>⟳ orbit</kbd> [3D car](https://kithek.github.io/KitheK/site/car/)
+
 </details>
 
 <p align="center"><a href="https://github.com/KitheK/Vehicle-Model-V2/tree/main/src/core/vehicles"><img src="assets/car/vm-pipeline.svg" width="100%" alt="How a lap is made: the OpenVEHICLE workbook goes to XML and the C++ fsae6dof model, the OpenTRACK map is meshed, a quasi-steady-state lap is solved in Python, and the HUD shows it with the Blender-exported car"></a></p>
@@ -29,36 +42,14 @@
 <p align="center"><img src="assets/car/vm-numbers.svg" width="100%" alt="Key numbers from ubco-2026-ev.xml and the C++ model"></p>
 
 <details>
-<summary><b>The C++</b>: what the FSAE model adds to fastest-lap <kbd>▸ expand</kbd></summary>
+<summary><b>Under the hood</b>: the physics, the track and the lap solver <kbd>▸ expand</kbd></summary>
 
-- **`src/core/vehicles/fsae6dof.h`** (267 lines): `fsae6dof<Timeseries_t>` assembles four `Tire_pacejka_std` tyres, a steering front axle (`STEERING_WITH_KAPPA`), a powered rear axle with a viscous limited-slip differential (`POWERED_WITH_DIFFERENTIAL`) and `Chassis_car_6dof_fsae`. It is built for `double` and for `CppAD::AD<double>`, on Cartesian and curvilinear roads. Steady state has 10 unknowns and 14 equations; it refuses tracks with elevation.
-- **`src/core/chassis/chassis_car_6dof_fsae.{h,hpp}`** (170 + 177): kart-style heave, roll and pitch, plus throttle and brake-bias controls, an aero pressure centre with heave- and pitch-dependent CL/CD maps, and four tyre-temperature states. Grip scales as `1 − sensitivity·((T − T_opt)/T_opt)²`, clamped to 0.5–1.1; each tyre heats from its own dissipation and cools towards ambient.
-- **`src/core/chassis/axle_car_6dof_fsae.{h,hpp}`** (277 + 255): a wheel rate in series with tyre radial stiffness plus a damper and anti-roll per axle, linear camber and toe against roll, per-wheel slip and a regen coefficient.
-- **`src/core/actuators/engine.hpp`**: an EV envelope when the car XML has `peak-torque`: motor torque = throttle × min(peak torque, P<sub>max</sub> / ω), so 240 N·m low down and 80 kW above.
-- **`src/test/vehicles/fsae6dof_test.cpp`** (415 lines, 18 GTest cases): straight running stays finite, the motor is torque-limited at low speed and power-capped above, battery energy integrates motor power, CL rises as ride height drops, tyres heat when sliding, grip peaks near the optimum temperature, load moves to the outside tyres, regen power is negative, the zero-g steady state solves, and a G-G diagram runs.
-- **`src/main/c/fastestlapc.cpp`**: registers the `fsae-6dof` type so Python reaches it through `ctypes` (`create_vehicle_from_xml`, `gg_diagram`, `optimal_laptime`). Engine: [fastest-lap](https://github.com/juanmanzanero/fastest-lap) by Juan Manzanero (MIT), with Ipopt, CppAD and TinyXML-2.
-- **Honest scope.** The published lap uses a Python G-G built from car fields; the C++ `gg_diagram()` path runs when the car XML is present. The transient `optimal_laptime()` is registered but not yet a green FSAE run. Not modelled: unsprung masses, 3D wishbone kinematics, battery state of charge as a state, banking or elevation.
+- **Car physics (C++).** Six degrees of freedom, four Pacejka tyres whose grip changes as they heat, ride-height aero, and an EV motor capped at 240 N·m low down and 80 kW above. 18 GoogleTest cases cover load transfer, regen and tyre heating.
+- **Track.** The official FSAE Electric 2026 Endurance map becomes a 449-segment workbook, meshed every metre, and a rigid (Kabsch) fit places it on Michigan International Speedway imagery.
+- **Lap solver.** `qss_lap.py` is an OpenLAP-style quasi-steady-state solve; `qss_channels.py` rebuilds throttle, brake, steering and tyre loads for the HUD.
+- **Honest scope.** The published lap uses a Python G-G table; the C++ `optimal_laptime()` is not yet a working FSAE run. Not modelled: unsprung mass, wishbone kinematics, battery state of charge, banking, elevation.
+- **Credits.** Engine: fastest-lap by Juan Manzanero (MIT). The 3D car is a third-party Assetto Corsa model; its licence is unverified.
 </details>
-
-<details>
-<summary><b>The mapping</b>: from the official FSAE map to a lap on satellite imagery <kbd>▸ expand</kbd></summary>
-
-- **Source.** The official FSAE Electric 2026 Endurance map, traced to `official_line.geojson`: a 165-point WGS84 line, about 1,218 m, at Michigan International Speedway (origin 42.0679 N, 84.2371 W).
-- **Workbook.** `fsae_ev_2026_endurance.xlsx` follows OpenTRACK: a `Shape` sheet of 449 straight / left / right segments totalling 1,224.9 m (lengths in whole feet × 0.3048, radii scaled to keep each turn angle), plus `OfficialLine`, `MapCorners` and `Locations` (MIS, UBCO Lot H, UBC Main Mall).
-- **Meshing.** `opentrack_xlsx.py` turns the Shape rows into a 1 m mesh and fastest-lap circuit XML with a constant half-width; `xlsx_to_track.py` is the CLI.
-- **Georeferencing.** `hud_georef.py` projects WGS84 to local metres and fits the mesh to the official line with a rigid Kabsch transform (rotation and translation), so Esri tiles and GeoJSON circuits sit under the simulated car. The HUD can also place the same track at UBCO or UBC.
-- **Also on the HUD map:** seven other racing lines (FSAE IC 2026, Spa, Monaco, Silverstone, Monza, Catalunya, Suzuka) from `famous_maps.py`, and an [interactive overlay of the official line](https://kithek.github.io/fsae-ev-endurance-map/).
-</details>
-
-<details>
-<summary><b>The modelling</b>: the car you see, and the car the maths sees <kbd>▸ expand</kbd></summary>
-
-- **The 3D car.** `public/car.glb` is an Assetto Corsa `.kn5` car brought through Blender (glTF 2.0 exporter v5.3.43): 145 meshes, 315 nodes, 29 materials. The node names suggest a third-party AC mod, so its licence is unverified. The HUD and this page normalise it the same way (nose on +X, wheelbase scaled to 1.62 m, wheels pivoted on `WHEEL_*` nodes).
-- **The physics car.** `ubco-2026-ev.xlsx` (OpenVEHICLE layout) is converted by `xlsx_to_xml.py` into `ubco-2026-ev.xml`: 277.2 kg, axles at +0.789 m and −0.831 m (1.620 m wheelbase), tracks 1.225 / 1.220 m, CL 3.77 and CD 1.40 on 1.14 m², 53 % front brake bias, 80 kW at 4.8 : 1, Pacejka tyres of 0.203 m radius.
-- **The lap.** `qss_lap.py` is the OpenLAP-style three-pass solve: the corner-limited speed from `|ay| = v²|κ|`, a forward pass limited by the G-G acceleration, a backward pass limited by braking. `qss_channels.py` then rebuilds throttle, brake, steer and per-tyre loads for the HUD. Result on this map: **102.16 s** over 1,224.9 m, top speed 98 km/h.
-- **Where it runs.** `qss_hud.html` / `hud.html` on a Cloudflare Worker; a Durable Object (`QssStore`) keeps the last payload, and Studio runs the same Python in the browser through Pyodide.
-</details>
-
 
 <p align="center"><img src="assets/divider.svg" width="100%" alt=""></p>
 
@@ -69,21 +60,24 @@
 <p align="center"><sub><kbd>▸ click the rig</kbd> to open the repo, its issues and docs</sub></p>
 
 <details>
-<summary><b>The Dyno Project</b>: what is built, and what is not yet <kbd>▸ expand</kbd></summary>
+<summary><b>What I built</b>: Dyno Project <kbd>▸ expand</kbd></summary>
 
-The team has a Land and Sea water-brake dynamometer whose maker and software are gone. The machine under test is the EV2 motor and its controller; load is set by how much water a valve lets into the brake. I lead the project and wrote 35 of the 45 commits on `main`. The project ends on 11 January 2027.
+**Software to bring a retired water-brake dynamometer back to life**, so UBCO Motorsports can test its EV motor's torque and power in the shop. The rig's maker and software are gone.
 
-| Built (on `main`, tested against a simulator) | Not built yet |
-|---|---|
-| `power.py`, `torque.py`, `limits.py` (150 N·m, 7,000 rpm, power cap below 80 kW) | controller board choice (#37) and firmware (#42) |
-| `calibration.py`: least-squares fit, residual error, printable sign-off record | bench calibration with dead weights (#30) |
-| `run_state.py` + `watchdog.py`: every stop, fault or lost heartbeat forces a safe command | laptop-to-controller link: PR #90 is open, not merged |
-| `log_csv.py`, `log_schema.py`, `summary.py`, `plot.py`: one CSV per run, read back and checked | answers to the 18 open questions for the sub-teams (none recorded in the repo yet) |
-| `pedal.py`, `can_decode.py`, `ports.py`, `simulator.py`, `readout.py`, `operator_app.py` (tkinter) | first spin (#31) and validation report (#47), both gated on safety sign-off |
+**My role:** Built most of the software and run the software side: planning, automation, and reviewing and merging pull requests (35 of 45 commits on `main`). Teammates wrote the first power, torque and limits code.
 
-- **134 tests** pass across 21 files (run again today); CI runs Python 3.11 and 3.14 plus a guardrail script that stops the laptop code from opening serial or CAN ports.
-- Every hardware number in the code is still an unapproved example. Nothing has run on the real rig, and the MVP and validation dates (26 Nov, 3 Dec) passed without a spin.
-- The repo is run as a queue of one-hour issues with a coding agent and a review agent in GitHub Actions, so newer members can pick up work.
+**What I built**
+- **Planned it.** One-hour GitHub issues and a delivery plan to the 11 January 2027 deadline, so new members can start fast.
+- **Automated it.** An AI review agent and an overnight coding agent in GitHub Actions, plus a guardrail that stops laptop code opening serial or CAN ports.
+- **Defined the log format** every run is written to, locked by tests.
+- **Built the core** (Python): calibration, a run state machine and watchdog that force a safe command, a rig simulator, a tkinter operator window.
+
+**Stack:** <img src="assets/stack-dyno.svg" width="398" height="24" alt="Dyno Project stack: Python 3.11+, pytest, tkinter, GitHub Actions">
+
+**Outcome:** **134 tests pass** (re-run 9 Dec 2026), against a simulator only. Nothing has run on the real rig yet; the first-spin and validation issues (#31, #47) are open.
+
+<kbd>↗ open</kbd> [Repo](https://github.com/UBCO-Motorsports/Dyno-Project) · <kbd>↗ open</kbd> [Delivery plan](https://github.com/UBCO-Motorsports/Dyno-Project/blob/main/docs/delivery-plan.md)
+
 </details>
 
 
@@ -118,11 +112,25 @@ The team has a Land and Sea water-brake dynamometer whose maker and software are
 </details>
 
 <details>
-<summary><b>How Sierra draws a map</b> <kbd>▸ expand</kbd></summary>
+<summary><b>What I built</b>: Sierra <kbd>▸ expand</kbd></summary>
 
-- Mapbox `STANDARD` in light mode, `DARK` in dark mode; route line `#2C5926` at 8 px, start pins `#E65100`, the selected curated route `#FF9800` at 6 px. This README follows your GitHub theme the same way.
-- Routes and their stats come straight from `res/raw/curated_routes.json`. The basemap here is OpenStreetMap (no token), toned to the app's `colors.xml`.
-- Also in the app: GPS recording, a community feed, achievements. [Demo video](https://drive.google.com/file/d/1FHsYZOYHw-GWAAX2CFp5hWni6GBf1viO/view).
+**An Android app for hikers, runners and cyclists:** curated Vancouver routes on a live map, GPS activity recording and a community feed.
+
+**My role:** Designed and built the whole app solo, end to end, in Java.
+
+**What I built**
+- **Redesigned the UI.** Material 3 with light and dark themes; new home, routes, recording, profile and community screens.
+- **Curated ten routes** (Seawall, Pacific Spirit, Lynn Canyon and more) as JSON with distance, time and difficulty, drawn on a Mapbox map.
+- **Added route discovery** from my own Mapbox tilesets via the Tilequery API, cached in a Room database.
+- **Built activity tracking:** GPS recording in a foreground service, and a profile with achievements and weekly stats.
+- **Structured it** as MVVM with repositories: about 10,500 lines of Java.
+
+**Stack:** <img src="assets/stack-sierra.svg" width="476" height="24" alt="Sierra stack: Java, Android, Material 3, Mapbox, Room, Firebase">
+
+**Outcome:** A complete app, shown in the demo video; its ten routes are on the live map page. No user numbers to report.
+
+<kbd>▶ watch</kbd> [Demo video](https://drive.google.com/file/d/1FHsYZOYHw-GWAAX2CFp5hWni6GBf1viO/view) · <kbd>↗ open</kbd> [Repo](https://github.com/KitheK/Sierra) · <kbd>↗ open live</kbd> [All ten routes](https://kithek.github.io/KitheK/site/sierra/)
+
 </details>
 
 
@@ -148,6 +156,28 @@ The team has a Land and Sea water-brake dynamometer whose maker and software are
 <a href="https://499team1.com/chapters/09-road"><img src="assets/capstone/chapter-09-road.svg" width="32%" alt="Chapter 09: How it turned"></a>
 </p>
 <p align="center"><sub><kbd>▸ click a chapter</kbd> to read it at <a href="https://499team1.com">499team1.com</a></sub></p>
+
+<details>
+<summary><b>What I did on Conductor</b>: COSC 499 capstone <kbd>▸ expand</kbd></summary>
+
+**Conductor lets instructors manage Canvas courses in plain language** ("move the midterm to next week and tell the class") without student data reaching the AI model. Every change waits for the instructor's approval.
+
+**My role:** Member of the UBC Okanagan capstone team. I wrote Libretto, the guide to how it works, and set up the team's shared Canvas test server.
+
+**What I built**
+- **Wrote Libretto:** a nine-chapter manual with twelve figures on how the services, AI loop and privacy rules fit.
+- **Made Conductor tryable in the page:** the real front end plus a mock backend I wrote, so visitors use it with no server and no real data.
+- **Made a typeface,** Libretto Paléologue, an open-licensed Art Nouveau display face for the headings.
+- **Built and published the site** (React, TypeScript, Vite, Vitest) on Cloudflare Pages at 499team1.com.
+- **Set up the Canvas test server:** DigitalOcean deploy scripts and a repeatable seed script for test users and courses.
+
+**Stack:** <img src="assets/stack-conductor.svg" width="814" height="24" alt="Conductor stack: React, TypeScript, Vite, Cloudflare Pages, Python; team system: Docker, Kong, gRPC, Redis, Postgres"><br>Conductor itself (team): 14 Docker services, an AI agent loop.
+
+**Outcome:** Libretto is live at 499team1.com; its demo runs on mock data only.
+
+<kbd>↗ open live</kbd> [499team1.com](https://499team1.com) · <kbd>↗ open</kbd> [Libretto repo](https://github.com/KitheK/libretto) · <kbd>↗ open</kbd> [Canvas test server](https://github.com/KitheK/499-Group-1-Canvas)
+
+</details>
 
 <details>
 <summary><b>Walk through Conductor</b>: the real screens <kbd>▸ expand</kbd></summary>
@@ -178,12 +208,25 @@ The team has a Land and Sea water-brake dynamometer whose maker and software are
 <p align="center"><sub><kbd>▶ click a still to play the clip</kbd> · <kbd>↗ open</kbd> <a href="https://devpost.com/software/code-sweep">Devpost</a></sub></p>
 
 <details>
-<summary><b>How it works</b> <kbd>▸ expand</kbd></summary>
+<summary><b>What I built</b>: CodeSweep <kbd>▸ expand</kbd></summary>
 
-- Students snap Blockly blocks (or write Python) in the browser; the same program runs in the simulator and on a retired Roomba 650 driven by an ESP32-S3.
-- **Teach**: hold an object to the camera and name it. MediaPipe finds the hand and the object; the name becomes a variable (`when I see ketchup`).
-- **Run**: the robot's own camera looks for what it was taught and fires the matching blocks.
-- Block colours are the app's own (`blocks.ts`): Start `#FFBF00`, Move `#4C97FF`, Sound `#CF63CF`, Control `#FFAB19`, See `#0FBD8C`.
+**CodeSweep turns a retired Roomba into a coding robot for classrooms.** Kids snap Blockly blocks (or write Python) and the real robot drives; they can teach it an object, which becomes a variable they code with.
+
+**My role:** Built the computer vision, the in-browser object recognition that turns taught objects into code variables. Repo lead on the BC Hacks 2026 team, also handling planning, automation and the phone camera link (54 of 187 commits, merges included).
+
+**What I built**
+- **Built the computer vision.** Ran the models in the browser: MobileNet v2 (alpha 0.5, lighter and faster on device) limited to a fixed list of classroom objects (water bottle, cup, book, backpack, pencil case), and YOLOv8n through onnxruntime to draw boxes round hand-held targets on the phone camera. When a classroom object is recognised, the level's track goal switches to it, and dropping stale frames keeps the camera preview snappy.
+- **Planned the build:** one diagram split into twelve workstreams, turned into GitHub issues by a script I wrote.
+- **Set up the automation:** GitHub Actions that keep diagram, plan and code in sync, plus AI review and build agents.
+- **Built the phone camera link:** a capture page streaming 224 px frames, and a Node relay carrying them to the browser over HTTPS.
+- **Added play-page features:** the Free play tutorial, code replay and Roomba songs.
+
+**Stack:** <img src="assets/stack-codesweep.svg" width="768" height="24" alt="CodeSweep stack: React, TypeScript, Blockly, MediaPipe, YOLOv8, Node, ESP32-S3 with ESP-IDF, GitHub Actions">
+
+**Outcome:** **1st Place Overall, BC Hacks 2026.** Recognition runs in the browser, with no cloud and nothing stored.
+
+<kbd>↗ open</kbd> [Repo](https://github.com/KitheK/Code-Sweep) · <kbd>↗ open</kbd> [Devpost](https://devpost.com/software/code-sweep)
+
 </details>
 
 
