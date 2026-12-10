@@ -38,3 +38,7 @@ Kithe rejected the navy name card and the blue system: "make it look like the re
 ## v7 (Dec 9 2026)
 - Tech Stack & Skills: every chip has an icon (Simple Icons CC0 brand logos, or Lucide ISC outlined glyphs where no logo exists), tinted with the brand colour (light brand colours darkened to >= 3.2:1 on white); chips get a light brand tint (7%), a brand-coloured left stripe and a border in a darker shade of the brand. Concepts row: generic Lucide glyphs in the accent blue. Language-share bar segments use the languages' brand colours. Icons live in generator/v7_icons.py (reads /tmp/si/node_modules/{simple-icons,lucide-static}, installed with npm there).
 - ASCII name: "ithe" and "Kisia" are now set in a single-weight pixel block face (Silkscreen, OFL, /workspace/gh-v2-work/v7/fonts), each font pixel drawn with two '#' glyphs side by side; the old drop shadow of the lettering was removed and ornaments/illuminated K are cleared around the lettering.
+
+## v8 (Dec 9 2026)
+- The ASCII name art in the top card (illuminated K, block "ithe"/"Kisia", vines) is scrapped. `name_type()` in generator/v6_ascii.py sets "Kithe" and "Kisia" as real outlined type in Libretto Paleologue (76 px), two separate lines, centred in the right half of the card, with a subtle fade-in (0.6 s / 1.1 s).
+- assets/ascii-name-art.svg and its PNG exports were deleted (nothing referenced them); the standalone generator no longer writes it.

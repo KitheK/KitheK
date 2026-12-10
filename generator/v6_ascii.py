@@ -282,8 +282,24 @@ def standalone(G, frag, title, uid):
 if __name__ == '__main__' and 'hero' not in sys.argv[1:]:
     G, G2, av, nm, imgs = build()
     for im, n in zip(imgs, ('src-portrait', 'src-orn', 'src-name')): im.save(WK + n + '.png')
-    for frag, n, ttl in ((av, 'ascii-avatar', 'ASCII portrait of the GitHub avatar in a Mucha-style ring'), (nm, 'ascii-name-art', 'Kithe Kisia, set as an ASCII poster')):
+    for frag, n, ttl in ((av, 'ascii-avatar', 'ASCII portrait of the GitHub avatar in a Mucha-style ring'),):   # v8: the standalone ASCII name art was scrapped
         s = standalone(G if frag is av else G2, frag, ttl, 'shm_' + n[6:9]); open(A + n + '.svg', 'w').write(s); print(n, len(s) // 1024, 'KB', frag['W'], frag['H'])
+
+
+W_RIGHT = 854          # inner right edge of the card frame
+
+def name_type(NX, NY, WN, HN, size=76):
+    """'Kithe' and 'Kisia' in Libretto Paleologue (outlined), two separate lines, centred in the right half of the top card,
+    x unused; subtle fade-in."""
+    from v5_cards import T as T5, M
+    ft = {'kern': True, 'liga': True, 'ss01': True}
+    w1 = text_d('Kithe', size, 'pal', 0, 0, features=ft)[1]; w2 = text_d('Kisia', size, 'pal', 0, 0, features=ft)[1]
+    x = NX + ((W_RIGHT - NX) - max(w1, w2)) / 2                 # centre the wider line in the right half (between the avatar panel and the frame)
+    lead = size * 1.12
+    cy = NY + HN * 0.47                                         # optical centre of the area above the rule
+    b1 = cy - lead / 2 + size * 0.36; b2 = b1 + lead
+    f = lambda t, g: f'<g opacity="0"><animate attributeName="opacity" from="0" to="1" begin="{t}s" dur="1.1s" fill="freeze"/>{g}</g>'
+    return f(0.6, T5('Kithe', size, x, b1, M['ink'], 'pal', features=ft)) + f(1.1, T5('Kisia', size, x, b2, M['ink'], 'pal', features=ft))
 
 # ------------------------------------------------------------------ the top card: avatar + name + role + recent projects
 def hero():
@@ -292,7 +308,8 @@ def hero():
     W, H = 880, 518; AX, AY, NX, NY = 30, 28, 437, 28
     b = [f'<rect width="{W}" height="{H}" fill="{M["bg"]}"/>']
     b.append(f'<g transform="translate({AX} {AY})">{av["body"]}{shimmer(av["dense"], 0, 0, av["W"], av["H"], G, "shmA", 3.6, 7.0)}</g>')
-    b.append(f'<g transform="translate({NX} {NY})">{nm["body"]}{shimmer(nm["dense"], 0, 0, nm["W"], nm["H"], G2, "shmN", 5.0, 7.0)}{pshim(nm, "shmT")}</g>')
+    # v8: the ASCII name art (illuminated K, block letters, vines) is scrapped; the name is set as real type, two separate lines
+    b.append(name_type(NX, NY, nm['W'], nm['H']))
     def fade(t, x, d=.5): return f'<g opacity="0"><animate attributeName="opacity" from="0" to="1" begin="{t}s" dur="{d}s" fill="freeze"/>{x}</g>'
     y0 = NY + nm['H'] + 30
     b.append(fade(3.2, T5('SOFTWARE ENGINEER  ·  UBC', 11.5, NX, y0, M['acc'], 'jb-b', tracking=90)))
@@ -303,7 +320,7 @@ def hero():
         c_, w_ = outline_chip(x, cy, n, 'jb', 10.5); b.append(fade(3.8 + i * .18, c_, .4)); x += w_ + 6
     b.append(fade(5.0, T5('▸ click a card below to open it', 9.5, NX, cy + 44, M['sub'], 'jb')))
     b.append(orn.frame(W, H, M['line'], M['bg'], M['acc'], draw=True, dur=1.6, crest_on=True))
-    return svg(W, H, f'<title>Kithe Kisia, Software Engineer, UBC</title><defs>{G.defs()}{G2.defs()}{pdefs(nm)}</defs>' + ''.join(b), ' role="img" aria-label="Kithe Kisia, Software Engineer, UBC. An ASCII portrait of the GitHub avatar in a ring with blossoms, the name set as an ASCII poster, and the recent projects."')
+    return svg(W, H, f'<title>Kithe Kisia, Software Engineer, UBC</title><defs>{G.defs()}</defs>' + ''.join(b), ' role="img" aria-label="Kithe Kisia, Software Engineer, UBC. An ASCII portrait of the GitHub avatar in a ring with blossoms, the name set in Libretto Paleologue on two lines, and the recent projects."')
 
 if __name__ == '__main__' and 'hero' in sys.argv[1:]:
     s = hero(); open(A + 'ascii-hero.svg', 'w').write(s); print('ascii-hero', len(s) // 1024, 'KB')
