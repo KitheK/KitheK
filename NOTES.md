@@ -27,3 +27,18 @@ Kithe rejected the navy name card and the blue system: "make it look like the re
 - **Pieces**: `ascii-name.svg` (first thing on the page: avatar scanned into ASCII in a pl.12 ring, "Kithe Kisia", "SOFTWARE ENGINEER · UBC", typed `$ ls projects/`), `skills.svg`, `divider.svg` / `frame-top.svg` / `frame-bottom.svg` (thin plate bands), `ascii-snake.svg`, HUD (`scripts/ascii_hud.py`, same palette plus an inline card border so the Action stays standalone).
 - The name card / header is gone from README.md and README-alt.md. The contribution snake in the workflow uses the same greys and cyan.
 - Project cards (`card-*.svg`) are unchanged and keep their own project palettes.
+
+## v6 (Dec 9 2026)
+- Skills panel is now "Tech Stack & Skills" (generator/v6_cards.py `skills2`), 5 ruled rows of outlined chips + language-share bar, each row with a sources line.
+- `add_cues()` adds filled "↗ OPEN REPO/SITE" chips to the project cards; README has <kbd> cue lines, `▸ expand` on <details>.
+- Activity graph: label only "Activity graph"; snk colours in .github/workflows/profile-assets.yml (grey empty days, cyan ramp for active days). Preview snake SVGs rendered from the real calendar via an offline-patched Platane/snk.
+- Top card = assets/ascii-hero.svg built by generator/v6_ascii.py (structure-aware ASCII: Mucha pl.12 ring portrait of the avatar, Mulier p.01 illuminated-K name poster, pl.30 vines). `python3 v6_ascii.py hero` / `python3 v6_ascii.py` (standalone avatar + name art). PNGs in previews/ascii/.
+- Previous README saved as README-v5-prev.md.
+
+## v7 (Dec 9 2026)
+- Tech Stack & Skills: every chip has an icon (Simple Icons CC0 brand logos, or Lucide ISC outlined glyphs where no logo exists), tinted with the brand colour (light brand colours darkened to >= 3.2:1 on white); chips get a light brand tint (7%), a brand-coloured left stripe and a border in a darker shade of the brand. Concepts row: generic Lucide glyphs in the accent blue. Language-share bar segments use the languages' brand colours. Icons live in generator/v7_icons.py (reads /tmp/si/node_modules/{simple-icons,lucide-static}, installed with npm there).
+- ASCII name: "ithe" and "Kisia" are now set in a single-weight pixel block face (Silkscreen, OFL, /workspace/gh-v2-work/v7/fonts), each font pixel drawn with two '#' glyphs side by side; the old drop shadow of the lettering was removed and ornaments/illuminated K are cleared around the lettering.
+
+## v8 (Dec 9 2026)
+- The ASCII name art in the top card (illuminated K, block "ithe"/"Kisia", vines) is scrapped. `name_type()` in generator/v6_ascii.py sets "Kithe" and "Kisia" as real outlined type in Libretto Paleologue (76 px), two separate lines, centred in the right half of the card, with a subtle fade-in (0.6 s / 1.1 s).
+- assets/ascii-name-art.svg and its PNG exports were deleted (nothing referenced them); the standalone generator no longer writes it.

@@ -28,7 +28,7 @@ def car():
 <p align="center">{img('assets/car/ev1-turntable.gif', 'The real EV1 car.glb turning on a plate-12 ring, rendered with three.js', href=f'{PAGES}/car/#iso')}</p>
 <p align="center">{img('assets/car/ev1-drive.gif', 'The EV1 car driving across the page, wheels turning')}</p>
 <p align="center">{views}</p>
-<p align="center"><sub>Click a view to orbit the model in 3D · <a href="https://vehicle-model-v2.kithekisia.workers.dev/hud.html">live HUD</a> · <a href="https://kithek.github.io/fsae-ev-endurance-map/">FSAE endurance map</a> · <a href="https://github.com/UBCO-Motorsports/Dyno-Project">Dyno Project</a></sub></p>
+<p align="center"><sub><kbd>⟳ drag to orbit</kbd> click a view to open the 3D model · <kbd>↗ open live</kbd> <a href="https://vehicle-model-v2.kithekisia.workers.dev/hud.html">live HUD</a> · <kbd>↗ open live</kbd> <a href="https://kithek.github.io/fsae-ev-endurance-map/">FSAE endurance map</a></sub></p>
 
 <details>
 <summary><b>The model</b>: what is being rendered</summary>
@@ -86,12 +86,14 @@ def sierra():
   <img src="assets/sierra/sierra-map-light.svg" width="100%" alt="Sierra's curated Vancouver routes on a map; each featured route draws itself and a tracking dot runs it">
 </picture></a></p>
 
+<p align="center"><sub><kbd>▸ click a route</kbd> to open it on the live map · <kbd>↗ open live</kbd> <a href="{PAGES}/sierra/">all ten routes</a></sub></p>
+
 <p align="center">
 {tiles(ROUTES[:4])}
 </p>
 
 <details>
-<summary><b>All ten curated routes</b> (click one to open it on the live map)</summary>
+<summary><b>All ten curated routes</b></summary>
 <p align="center">
 {tiles(ROUTES[4:])}
 </p>
@@ -120,12 +122,13 @@ def capstone():
 <p align="center">{img('assets/capstone/conductor-chat.svg', 'Conductor moving a midterm: tools proposed, the write pauses, the instructor approves, Canvas is updated', href='https://499team1.com/chapters/05-loop')}</p>
 
 {fig}
-<p align="center"><sub>FIG. 001 is cut into rooms: click one to read its chapter · <a href="{PAGES}/capstone/">interactive version</a></sub></p>
+<p align="center"><sub><kbd>▸ click a room</kbd> of FIG. 001 to read its chapter · <kbd>↗ open live</kbd> <a href="{PAGES}/capstone/">interactive version</a></sub></p>
 
 <p align="center">{img('assets/capstone/libretto-title.svg', 'Libretto: the nine-chapter manual for Conductor', href='https://499team1.com')}</p>
 <p align="center">
 {chap}
 </p>
+<p align="center"><sub><kbd>▸ click a chapter</kbd> to read it at <a href="https://499team1.com">499team1.com</a></sub></p>
 
 <details>
 <summary><b>Walk through Conductor</b>: the real screens</summary>
@@ -146,7 +149,7 @@ def codesweep():
 <p align="center">
 {tiles}
 </p>
-<p align="center"><sub>Click a still to play the clip · <a href="https://devpost.com/software/code-sweep">Devpost</a></sub></p>
+<p align="center"><sub><kbd>▶ click a still to play the clip</kbd> · <kbd>↗ open</kbd> <a href="https://devpost.com/software/code-sweep">Devpost</a></sub></p>
 
 <details>
 <summary><b>How it works</b></summary>
@@ -162,6 +165,8 @@ def dyno():
     return f'''<p align="center">{img('assets/card-dyno.svg', 'Dyno Project: UBCO Motorsports water-brake dynamometer software', href='https://github.com/UBCO-Motorsports/Dyno-Project')}</p>
 
 <p align="center">{img('assets/dyno/dyno-rig.svg', 'The rig split into mechanical, sensing, real-time controller and laptop blocks with what exists; the run state machine with its safe command; a simulated run; and the timeline to 11 January 2027', href='https://github.com/UBCO-Motorsports/Dyno-Project')}</p>
+
+<p align="center"><sub><kbd>▸ click the rig</kbd> to open the repo, its issues and docs</sub></p>
 
 <details>
 <summary><b>The Dyno Project</b>: what is built, and what is not yet</summary>
@@ -191,12 +196,14 @@ def activity():
   <img alt="ASCII telemetry HUD: contributions, active days, a 52-week sparkline, languages as block bars, a streak monitor and a terminal readout of recent repos" src="{RAW}/hud-light.svg" width="100%">
 </picture></a>
 
-<details>
-<summary>The contribution graph, eaten by a snake</summary>
+<p align="center"><sub><kbd>↗ open profile</kbd> click the telemetry to open github.com/KitheK</sub></p>
+
+<details open>
+<summary><b>Activity graph</b></summary>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="{RAW}/snake-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="{RAW}/snake-light.svg">
-  <img alt="A snake eating Kithe's contribution graph" src="{RAW}/snake-light.svg" width="100%">
+  <img alt="Activity graph: a snake crossing the contribution calendar; the days with contributions are filled in cyan, darker for busier days" src="{RAW}/snake-light.svg" width="100%">
 </picture>
 </details>
 '''
@@ -214,12 +221,18 @@ A. Mucha, <i>Documents décoratifs</i> pl.12 (the ringed, arched panel) and pl.3
 Headings set in Libretto Paléologue, drawn as outlines. Maps © OpenStreetMap contributors.
 </sub></p>'''
 
+import re
+def expand_cue(t):
+    """every folded <details> says so: a small '▸ expand' key cap on its summary"""
+    return re.sub(r'(<details>\s*<summary>)(.*?)(</summary>)', lambda m: m.group(1) + m.group(2) + ' <kbd>▸ expand</kbd>' + m.group(3), t, flags=re.S)
+
 def main():
-    intro = f'<p align="center">{pic("ascii-name", "Kithe Kisia, Software Engineer, UBC: the GitHub avatar scanned into ASCII inside a ring, the name assembling from characters, and a typed listing of the five projects")}</p>'
-    links = ('<p align="center"><sub><a href="https://499team1.com">499team1.com</a> · <a href="https://devpost.com/software/code-sweep">Devpost</a> · '
-             f'<a href="{PAGES}/">live pages</a></sub></p>')
-    skills = f'<p align="center">{pic("skills", "Skill set: languages, vehicle simulation, embedded, computer vision, LLM agents, web, GIS, parallel computing, type and design")}</p>'
+    intro = f'<p align="center">{pic("ascii-hero", "Kithe Kisia, Software Engineer, UBC: the GitHub avatar as an ASCII portrait in a Mucha-style ring with blossoms, the name set as an ASCII poster with an illuminated K, and the recent projects: Vehicle Model, Dyno, Sierra, Conductor, CodeSweep")}</p>'
+    links = ('<p align="center"><sub><kbd>↗ open live</kbd> <a href="https://499team1.com">499team1.com</a> · <kbd>↗ open</kbd> <a href="https://devpost.com/software/code-sweep">Devpost</a> · '
+             f'<kbd>↗ open live</kbd> <a href="{PAGES}/">live pages</a> · <kbd>▸ every card, figure and still below is a link</kbd></sub></p>')
+    skills = f'<p align="center">{pic("skills", "Tech stack and skills: languages, frameworks and libraries, infrastructure and tools, hardware and embedded, and the coding concepts used across the projects")}</p>'
     md = '\n\n'.join([intro, links, skills, DIVIDER, car(), DIVIDER, dyno(), DIVIDER, sierra(), DIVIDER, capstone(), DIVIDER, codesweep(), DIVIDER, ALSO, FRAME_TOP, activity(), CREDITS, FRAME_BOTTOM]) + '\n'
+    md = expand_cue(md)
     open(R + 'README.md', 'w').write(md)
     # alternative: one gallery table, heroes only, everything else folded away
     alt = '\n\n'.join([intro, links, skills, DIVIDER,
@@ -236,6 +249,7 @@ def main():
         '<details><summary><b>Conductor: FIG. 001 and the Libretto chapters</b></summary>\n\n' + capstone().split('</p>\n\n', 2)[2] + '\n</details>',
         f'<details><summary><b>CodeSweep: real footage</b></summary><p align="center">{img("assets/codesweep/codesweep-see.gif", "teach it to see")}</p><p align="center">' + '\n'.join(img(f'assets/codesweep/tile-{k}.jpg', k, '49%', f'assets/codesweep/clip-{k}.gif') for k in ('sim', 'stage', 'teach', 'prize')) + '</p></details>',
         ALSO, activity(), CREDITS, FRAME_BOTTOM]) + '\n'
+    alt = expand_cue(alt)
     open(R + 'README-alt.md', 'w').write(alt)
     print('README.md', len(md), 'README-alt.md', len(alt))
 

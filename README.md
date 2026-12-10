@@ -1,8 +1,8 @@
-<p align="center"><img src="assets/ascii-name.svg" width="100%" alt="Kithe Kisia, Software Engineer, UBC: the GitHub avatar scanned into ASCII inside a ring, the name assembling from characters, and a typed listing of the five projects"></p>
+<p align="center"><img src="assets/ascii-hero.svg" width="100%" alt="Kithe Kisia, Software Engineer, UBC: the GitHub avatar as an ASCII portrait in a Mucha-style ring with blossoms, the name Kithe drawn in ASCII as an Italianno script with a light-blue shadow, and the recent projects: Vehicle Model, Dyno, Sierra, Conductor, CodeSweep"></p>
 
-<p align="center"><sub><a href="https://499team1.com">499team1.com</a> · <a href="https://devpost.com/software/code-sweep">Devpost</a> · <a href="https://kithek.github.io/KitheK/site/">live pages</a></sub></p>
+<p align="center"><sub><kbd>↗ open live</kbd> <a href="https://499team1.com">499team1.com</a> · <kbd>↗ open</kbd> <a href="https://devpost.com/software/code-sweep">Devpost</a> · <kbd>↗ open live</kbd> <a href="https://kithek.github.io/KitheK/site/">live pages</a> · <kbd>▸ every card, figure and still below is a link</kbd></sub></p>
 
-<p align="center"><img src="assets/skills.svg" width="100%" alt="Skill set: languages, vehicle simulation, embedded, computer vision, LLM agents, web, GIS, parallel computing, type and design"></p>
+<p align="center"><img src="assets/skills.svg" width="100%" alt="Tech stack and skills: languages, frameworks and libraries, infrastructure and tools, hardware and embedded, and the coding concepts used across the projects"></p>
 
 <p align="center"><img src="assets/divider.svg" width="100%" alt=""></p>
 
@@ -11,10 +11,10 @@
 <p align="center"><a href="https://kithek.github.io/KitheK/site/car/#iso"><img src="assets/car/ev1-turntable.gif" width="100%" alt="The real EV1 car.glb turning on a plate-12 ring, rendered with three.js"></a></p>
 <p align="center"><img src="assets/car/ev1-drive.gif" width="100%" alt="The EV1 car driving across the page, wheels turning"></p>
 <p align="center"><a href="https://kithek.github.io/KitheK/site/car/#front"><img src="assets/car/view-front.png" width="24%" alt="front view of the EV1 car"></a><a href="https://kithek.github.io/KitheK/site/car/#side"><img src="assets/car/view-side.png" width="24%" alt="side view of the EV1 car"></a><a href="https://kithek.github.io/KitheK/site/car/#top"><img src="assets/car/view-top.png" width="24%" alt="top view of the EV1 car"></a><a href="https://kithek.github.io/KitheK/site/car/#iso"><img src="assets/car/view-iso.png" width="24%" alt="iso view of the EV1 car"></a></p>
-<p align="center"><sub>Click a view to orbit the model in 3D · <a href="https://vehicle-model-v2.kithekisia.workers.dev/hud.html">live HUD</a> · <a href="https://kithek.github.io/fsae-ev-endurance-map/">FSAE endurance map</a> · <a href="https://github.com/UBCO-Motorsports/Dyno-Project">Dyno Project</a></sub></p>
+<p align="center"><sub><kbd>⟳ drag to orbit</kbd> click a view to open the 3D model · <kbd>↗ open live</kbd> <a href="https://vehicle-model-v2.kithekisia.workers.dev/hud.html">live HUD</a> · <kbd>↗ open live</kbd> <a href="https://kithek.github.io/fsae-ev-endurance-map/">FSAE endurance map</a></sub></p>
 
 <details>
-<summary><b>The model</b>: what is being rendered</summary>
+<summary><b>The model</b>: what is being rendered <kbd>▸ expand</kbd></summary>
 
 - `public/car.glb` from [Vehicle-Model-V2](https://github.com/KitheK/Vehicle-Model-V2): Blender-exported glTF 2.0 (from the Assetto Corsa kn5), 145 meshes, 29 PBR materials (clearcoat + specular).
 - Normalised the same way the HUD does it: nose on +X, wheelbase scaled to 1.62 m, wheels pivoted on their hubs so they turn.
@@ -29,7 +29,7 @@
 <p align="center"><img src="assets/car/vm-numbers.svg" width="100%" alt="Key numbers from ubco-2026-ev.xml and the C++ model"></p>
 
 <details>
-<summary><b>The C++</b>: what the FSAE model adds to fastest-lap</summary>
+<summary><b>The C++</b>: what the FSAE model adds to fastest-lap <kbd>▸ expand</kbd></summary>
 
 - **`src/core/vehicles/fsae6dof.h`** (267 lines): `fsae6dof<Timeseries_t>` assembles four `Tire_pacejka_std` tyres, a steering front axle (`STEERING_WITH_KAPPA`), a powered rear axle with a viscous limited-slip differential (`POWERED_WITH_DIFFERENTIAL`) and `Chassis_car_6dof_fsae`. It is built for `double` and for `CppAD::AD<double>`, on Cartesian and curvilinear roads. Steady state has 10 unknowns and 14 equations; it refuses tracks with elevation.
 - **`src/core/chassis/chassis_car_6dof_fsae.{h,hpp}`** (170 + 177): kart-style heave, roll and pitch, plus throttle and brake-bias controls, an aero pressure centre with heave- and pitch-dependent CL/CD maps, and four tyre-temperature states. Grip scales as `1 − sensitivity·((T − T_opt)/T_opt)²`, clamped to 0.5–1.1; each tyre heats from its own dissipation and cools towards ambient.
@@ -41,7 +41,7 @@
 </details>
 
 <details>
-<summary><b>The mapping</b>: from the official FSAE map to a lap on satellite imagery</summary>
+<summary><b>The mapping</b>: from the official FSAE map to a lap on satellite imagery <kbd>▸ expand</kbd></summary>
 
 - **Source.** The official FSAE Electric 2026 Endurance map, traced to `official_line.geojson`: a 165-point WGS84 line, about 1,218 m, at Michigan International Speedway (origin 42.0679 N, 84.2371 W).
 - **Workbook.** `fsae_ev_2026_endurance.xlsx` follows OpenTRACK: a `Shape` sheet of 449 straight / left / right segments totalling 1,224.9 m (lengths in whole feet × 0.3048, radii scaled to keep each turn angle), plus `OfficialLine`, `MapCorners` and `Locations` (MIS, UBCO Lot H, UBC Main Mall).
@@ -51,7 +51,7 @@
 </details>
 
 <details>
-<summary><b>The modelling</b>: the car you see, and the car the maths sees</summary>
+<summary><b>The modelling</b>: the car you see, and the car the maths sees <kbd>▸ expand</kbd></summary>
 
 - **The 3D car.** `public/car.glb` is an Assetto Corsa `.kn5` car brought through Blender (glTF 2.0 exporter v5.3.43): 145 meshes, 315 nodes, 29 materials. The node names suggest a third-party AC mod, so its licence is unverified. The HUD and this page normalise it the same way (nose on +X, wheelbase scaled to 1.62 m, wheels pivoted on `WHEEL_*` nodes).
 - **The physics car.** `ubco-2026-ev.xlsx` (OpenVEHICLE layout) is converted by `xlsx_to_xml.py` into `ubco-2026-ev.xml`: 277.2 kg, axles at +0.789 m and −0.831 m (1.620 m wheelbase), tracks 1.225 / 1.220 m, CL 3.77 and CD 1.40 on 1.14 m², 53 % front brake bias, 80 kW at 4.8 : 1, Pacejka tyres of 0.203 m radius.
@@ -66,8 +66,10 @@
 
 <p align="center"><a href="https://github.com/UBCO-Motorsports/Dyno-Project"><img src="assets/dyno/dyno-rig.svg" width="100%" alt="The rig split into mechanical, sensing, real-time controller and laptop blocks with what exists; the run state machine with its safe command; a simulated run; and the timeline to 11 January 2027"></a></p>
 
+<p align="center"><sub><kbd>▸ click the rig</kbd> to open the repo, its issues and docs</sub></p>
+
 <details>
-<summary><b>The Dyno Project</b>: what is built, and what is not yet</summary>
+<summary><b>The Dyno Project</b>: what is built, and what is not yet <kbd>▸ expand</kbd></summary>
 
 The team has a Land and Sea water-brake dynamometer whose maker and software are gone. The machine under test is the EV2 motor and its controller; load is set by how much water a valve lets into the brake. I lead the project and wrote 35 of the 45 commits on `main`. The project ends on 11 January 2027.
 
@@ -94,6 +96,8 @@ The team has a Land and Sea water-brake dynamometer whose maker and software are
   <img src="assets/sierra/sierra-map-light.svg" width="100%" alt="Sierra's curated Vancouver routes on a map; each featured route draws itself and a tracking dot runs it">
 </picture></a></p>
 
+<p align="center"><sub><kbd>▸ click a route</kbd> to open it on the live map · <kbd>↗ open live</kbd> <a href="https://kithek.github.io/KitheK/site/sierra/">all ten routes</a></sub></p>
+
 <p align="center">
 <a href="https://kithek.github.io/KitheK/site/sierra/#seawall-loop"><img src="assets/sierra/route-seawall-loop.svg" width="49%" alt="Stanley Park Seawall Loop: 9.8 km, Easy"></a>
 <a href="https://kithek.github.io/KitheK/site/sierra/#kits-point-greycliff"><img src="assets/sierra/route-kits-point-greycliff.svg" width="49%" alt="Kits Beach to Point Grey Cruise: 12.4 km, Moderate"></a>
@@ -102,7 +106,7 @@ The team has a Land and Sea water-brake dynamometer whose maker and software are
 </p>
 
 <details>
-<summary><b>All ten curated routes</b> (click one to open it on the live map)</summary>
+<summary><b>All ten curated routes</b> <kbd>▸ expand</kbd></summary>
 <p align="center">
 <a href="https://kithek.github.io/KitheK/site/sierra/#pacific-spirit-south"><img src="assets/sierra/route-pacific-spirit-south.svg" width="49%" alt="Pacific Spirit Park South Loop: 8.4 km, Moderate"></a>
 <a href="https://kithek.github.io/KitheK/site/sierra/#stanley-rawlings-loop"><img src="assets/sierra/route-stanley-rawlings-loop.svg" width="49%" alt="Stanley Park Rawlings Trail: 4.2 km, Easy"></a>
@@ -114,7 +118,7 @@ The team has a Land and Sea water-brake dynamometer whose maker and software are
 </details>
 
 <details>
-<summary><b>How Sierra draws a map</b></summary>
+<summary><b>How Sierra draws a map</b> <kbd>▸ expand</kbd></summary>
 
 - Mapbox `STANDARD` in light mode, `DARK` in dark mode; route line `#2C5926` at 8 px, start pins `#E65100`, the selected curated route `#FF9800` at 6 px. This README follows your GitHub theme the same way.
 - Routes and their stats come straight from `res/raw/curated_routes.json`. The basemap here is OpenStreetMap (no token), toned to the app's `colors.xml`.
@@ -129,7 +133,7 @@ The team has a Land and Sea water-brake dynamometer whose maker and software are
 <p align="center"><a href="https://499team1.com/chapters/05-loop"><img src="assets/capstone/conductor-chat.svg" width="100%" alt="Conductor moving a midterm: tools proposed, the write pauses, the instructor approves, Canvas is updated"></a></p>
 
 <p align="center"><a href="https://499team1.com/chapters/02-desk"><img src="assets/capstone/fig-a-desk.svg" width="100%" alt="Frontend :5173"></a><br><a href="https://499team1.com/chapters/03-door"><img src="assets/capstone/fig-b-door.svg" width="100%" alt="Kong :8000"></a><br><a href="https://499team1.com/chapters/04-asking"><img src="assets/capstone/fig-c-auth.svg" width="20%" alt="Auth :8002"></a><a href="https://499team1.com/chapters/05-loop"><img src="assets/capstone/fig-c-agent.svg" width="20%" alt="Agentic :8003"></a><a href="https://499team1.com/chapters/06-canvas"><img src="assets/capstone/fig-c-mcp.svg" width="20%" alt="mcp-canvas"></a><a href="https://499team1.com/chapters/06-canvas"><img src="assets/capstone/fig-c-conn.svg" width="20%" alt="Connector"></a><a href="https://499team1.com/chapters/07-wire"><img src="assets/capstone/fig-c-notify.svg" width="20%" alt="Notify :8004"></a><br><a href="https://499team1.com/chapters/08-kept"><img src="assets/capstone/fig-d-memory.svg" width="100%" alt="Redis, Postgres, ClickHouse, documents"></a><br><a href="https://499team1.com/chapters/01-shape"><img src="assets/capstone/fig-e-outside.svg" width="100%" alt="Canvas, LiteLLM, Resend"></a></p>
-<p align="center"><sub>FIG. 001 is cut into rooms: click one to read its chapter · <a href="https://kithek.github.io/KitheK/site/capstone/">interactive version</a></sub></p>
+<p align="center"><sub><kbd>▸ click a room</kbd> of FIG. 001 to read its chapter · <kbd>↗ open live</kbd> <a href="https://kithek.github.io/KitheK/site/capstone/">interactive version</a></sub></p>
 
 <p align="center"><a href="https://499team1.com"><img src="assets/capstone/libretto-title.svg" width="100%" alt="Libretto: the nine-chapter manual for Conductor"></a></p>
 <p align="center">
@@ -143,9 +147,10 @@ The team has a Land and Sea water-brake dynamometer whose maker and software are
 <a href="https://499team1.com/chapters/08-kept"><img src="assets/capstone/chapter-08-kept.svg" width="32%" alt="Chapter 08: What is kept"></a>
 <a href="https://499team1.com/chapters/09-road"><img src="assets/capstone/chapter-09-road.svg" width="32%" alt="Chapter 09: How it turned"></a>
 </p>
+<p align="center"><sub><kbd>▸ click a chapter</kbd> to read it at <a href="https://499team1.com">499team1.com</a></sub></p>
 
 <details>
-<summary><b>Walk through Conductor</b>: the real screens</summary>
+<summary><b>Walk through Conductor</b>: the real screens <kbd>▸ expand</kbd></summary>
 <p align="center">
 <a href="https://499team1.com/chapters/02-desk"><img src="assets/capstone/shot-00-login.jpg" width="49%" alt="Sign in"></a>
 <a href="https://499team1.com/chapters/02-desk"><img src="assets/capstone/shot-01-dashboard.jpg" width="49%" alt="Read the dashboard"></a>
@@ -170,10 +175,10 @@ The team has a Land and Sea water-brake dynamometer whose maker and software are
 <a href="assets/codesweep/clip-teach.gif"><img src="assets/codesweep/tile-teach.jpg" width="49%" alt="Teach it to see"></a>
 <a href="assets/codesweep/clip-prize.gif"><img src="assets/codesweep/tile-prize.jpg" width="49%" alt="1st Place, BCHacks 2026"></a>
 </p>
-<p align="center"><sub>Click a still to play the clip · <a href="https://devpost.com/software/code-sweep">Devpost</a></sub></p>
+<p align="center"><sub><kbd>▶ click a still to play the clip</kbd> · <kbd>↗ open</kbd> <a href="https://devpost.com/software/code-sweep">Devpost</a></sub></p>
 
 <details>
-<summary><b>How it works</b></summary>
+<summary><b>How it works</b> <kbd>▸ expand</kbd></summary>
 
 - Students snap Blockly blocks (or write Python) in the browser; the same program runs in the simulator and on a retired Roomba 650 driven by an ESP32-S3.
 - **Teach**: hold an object to the camera and name it. MediaPipe finds the hand and the object; the name becomes a variable (`when I see ketchup`).
@@ -201,12 +206,14 @@ Now: COSC 407 · GISC 380 · MATH 220 · MATH 319, UBC Okanagan
   <img alt="ASCII telemetry HUD: contributions, active days, a 52-week sparkline, languages as block bars, a streak monitor and a terminal readout of recent repos" src="https://raw.githubusercontent.com/KitheK/KitheK/output/hud-light.svg" width="100%">
 </picture></a>
 
-<details>
-<summary>The contribution graph, eaten by a snake</summary>
+<p align="center"><sub><kbd>↗ open profile</kbd> click the telemetry to open github.com/KitheK</sub></p>
+
+<details open>
+<summary><b>Activity graph</b></summary>
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/KitheK/KitheK/output/snake-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/KitheK/KitheK/output/snake-light.svg">
-  <img alt="A snake eating Kithe's contribution graph" src="https://raw.githubusercontent.com/KitheK/KitheK/output/snake-light.svg" width="100%">
+  <img alt="Activity graph: a snake crossing the contribution calendar; the days with contributions are filled in cyan, darker for busier days" src="https://raw.githubusercontent.com/KitheK/KitheK/output/snake-light.svg" width="100%">
 </picture>
 </details>
 
