@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EV1 · Vehicle Model V2 · 3D view</title>
+<style>
+:root{--body:#1a1a1a;--cyan:#00aeef;--lime:#d4ff00;--white:#f4f4f4}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--white);color:var(--body);font:14px/1.4 ui-monospace,"JetBrains Mono",Menlo,monospace}
+.plate{position:fixed;inset:10px;border:2px solid var(--body);outline:1px solid var(--body);outline-offset:-8px;pointer-events:none}
+.knot{position:fixed;width:16px;height:10px;border:1.5px solid var(--cyan);background:var(--white);border-radius:2px}
+header{position:fixed;left:34px;top:28px;z-index:2}header b{letter-spacing:.12em}header small{display:block;color:#555;letter-spacing:.08em}
+nav{position:fixed;left:50%;bottom:34px;transform:translateX(-50%);display:flex;gap:6px;z-index:2}
+nav button{font:inherit;letter-spacing:.1em;border:1.5px solid var(--body);background:var(--white);padding:7px 14px;cursor:pointer}
+nav button.on,nav button:hover{background:var(--body);color:var(--lime)}
+#info{position:fixed;right:34px;top:28px;text-align:right;color:#555;z-index:2}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+#load{position:fixed;inset:0;display:grid;place-items:center;color:#555}
+a{color:var(--body)}
+</style>
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.1/build/three.module.js","three/addons/":"https://unpkg.com/three@0.160.1/examples/jsm/"}}</script>
+</head><body>
+<canvas id="c"></canvas><div id="load">loading car.glb …</div>
+<div class="plate"></div>
+<header><b>UBCO MOTORSPORTS</b><small>EV1 · VEHICLE MODEL V2 · drag to orbit, scroll to zoom</small></header>
+<div id="info">car.glb · three.js r160<br><a href="https://github.com/KitheK/Vehicle-Model-V2">KitheK/Vehicle-Model-V2</a></div>
+<nav><button data-v="front">FRONT</button><button data-v="side">SIDE</button><button data-v="top">TOP</button><button data-v="iso">ISO</button><button data-v="rear">REAR</button><button data-v="spin">SPIN</button></nav>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+const WHEELS=['WHEEL_LF','WHEEL_RF','WHEEL_LR','WHEEL_RR'], TARGET_WB=1.62;
+const canvas=document.getElementById('c');
+const r=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+r.setPixelRatio(Math.min(devicePixelRatio,2));r.outputColorSpace=THREE.SRGBColorSpace;r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=1.6;
+const scene=new THREE.Scene();
+scene.add(new THREE.HemisphereLight(0xd7e4f5,0x3a322c,1.05));
+const d=new THREE.DirectionalLight(0xffffff,1.35);d.position.set(4.5,8,3.2);scene.add(d);
+const f=new THREE.DirectionalLight(0x00aeef,.9);f.position.set(-3,2,-2);scene.add(f);
+const g=new THREE.DirectionalLight(0xd4ff00,.35);g.position.set(-2.5,3.5,5.5);scene.add(g);
+const grid=new THREE.GridHelper(12,48,0x00aeef,0x00aeef);grid.material.opacity=.35;grid.material.transparent=true;scene.add(grid);
+const cam=new THREE.PerspectiveCamera(30,1,.05,100);
+const ctl=new OrbitControls(cam,canvas);ctl.target.set(.22,.5,0);ctl.enableDamping=true;ctl.minDistance=2.5;ctl.maxDistance=14;
+function size(){const w=innerWidth,h=innerHeight;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}addEventListener('resize',size);size();
+const V={front:[0,.10,6.2],side:[Math.PI/2,.03,6.4],top:[0.0001,1.55,6.6],iso:[.78,.36,5.6],rear:[Math.PI,.14,6.2]};
+let goal=null;
+function setView(v){document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  if(v==='spin'){ctl.autoRotate=!ctl.autoRotate;return;} ctl.autoRotate=false;const [yaw,p,dist]=V[v]||V.iso;const t=ctl.target;
+  goal=new THREE.Vector3(t.x+dist*Math.cos(p)*Math.cos(yaw),t.y+dist*Math.sin(p),t.z+dist*Math.cos(p)*Math.sin(yaw));history.replaceState(null,'','#'+v);}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>setView(b.dataset.v));
+function centers(root){root.updateMatrixWorld(true);const o={};root.traverse(n=>{if(WHEELS.includes(n.name)){const b=new THREE.Box3().setFromObject(n);if(!b.isEmpty())o[n.name]=b.getCenter(new THREE.Vector3());}});return o;}
+function normalize(sc){ // same normalisation as the project's hud.html: nose +X, Y up, wheelbase 1.62 m
+  const fit=new THREE.Group();fit.add(sc);sc.rotation.order='YXZ';fit.updateMatrixWorld(true);
+  const ax=(c,a,b)=>.5*(c[a].x+c[b].x),az=(c,a,b)=>.5*(c[a].z+c[b].z),span=v=>Math.max(...v)-Math.min(...v);
+  let c=centers(fit);const dX=ax(c,'WHEEL_LF','WHEEL_RF')-ax(c,'WHEEL_LR','WHEEL_RR'),dZ=az(c,'WHEEL_LF','WHEEL_RF')-az(c,'WHEEL_LR','WHEEL_RR');
+  if(Math.abs(dZ)>Math.abs(dX))sc.rotation.y+=(dZ>0)?-Math.PI/2:Math.PI/2;else if(dX<0)sc.rotation.y+=Math.PI;fit.updateMatrixWorld(true);c=centers(fit);
+  if(span(WHEELS.map(n=>c[n].y))>span(WHEELS.map(n=>c[n].z))*1.15){sc.rotation.x+=(c.WHEEL_LF.y<c.WHEEL_RF.y)?-Math.PI/2:Math.PI/2;fit.updateMatrixWorld(true);c=centers(fit);}
+  if(ax(c,'WHEEL_LF','WHEEL_RF')-ax(c,'WHEEL_LR','WHEEL_RR')<0){sc.rotation.y+=Math.PI;fit.updateMatrixWorld(true);c=centers(fit);}
+  const wb=c.WHEEL_LF.clone().add(c.WHEEL_RF).multiplyScalar(.5).distanceTo(c.WHEEL_LR.clone().add(c.WHEEL_RR).multiplyScalar(.5));
+  fit.scale.setScalar(TARGET_WB/wb);fit.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(fit);fit.position.y-=b.min.y;c=centers(fit);
+  fit.position.x-=.5*(ax(c,'WHEEL_LF','WHEEL_RF')+ax(c,'WHEEL_LR','WHEEL_RR'));fit.position.z-=.5*(az(c,'WHEEL_LF','WHEEL_RF')+az(c,'WHEEL_LR','WHEEL_RR'));return fit;}
+const L=new GLTFLoader();L.setMeshoptDecoder(MeshoptDecoder);
+L.load('car.glb',gl=>{scene.add(normalize(gl.scene));document.getElementById('load').remove();setView(location.hash.slice(1)||'iso');cam.position.copy(goal);},
+  e=>{const el=document.getElementById('load');if(el&&e.total)el.textContent='loading car.glb … '+Math.round(100*e.loaded/e.total)+'%';},
+  e=>{document.getElementById('load').textContent='could not load car.glb: '+e});
+(function tick(){requestAnimationFrame(tick);if(goal){cam.position.lerp(goal,.12);if(cam.position.distanceTo(goal)<.01)goal=null;}ctl.update();r.render(scene,cam);})();
+</script></body></html>

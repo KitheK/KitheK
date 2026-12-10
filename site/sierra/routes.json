@@ -1,0 +1,213 @@
+[
+  {
+    "id": "seawall-loop",
+    "name": "Stanley Park Seawall Loop",
+    "description": "A scenic waterfront loop around Stanley Park with skyline and harbor views.",
+    "distanceMeters": 9800,
+    "estimatedTimeMinutes": 52,
+    "difficulty": "Easy",
+    "activityType": "Cycling",
+    "geometry": [
+      [-123.1466, 49.3050],
+      [-123.1409, 49.3072],
+      [-123.1322, 49.3064],
+      [-123.1268, 49.3021],
+      [-123.1244, 49.2952],
+      [-123.1287, 49.2895],
+      [-123.1370, 49.2892],
+      [-123.1452, 49.2930],
+      [-123.1476, 49.2995],
+      [-123.1466, 49.3050]
+    ]
+  },
+  {
+    "id": "kits-point-greycliff",
+    "name": "Kits Beach to Point Grey Cruise",
+    "description": "A rolling waterfront ride from Kitsilano Beach to Point Grey and back.",
+    "distanceMeters": 12400,
+    "estimatedTimeMinutes": 63,
+    "difficulty": "Moderate",
+    "activityType": "Cycling",
+    "geometry": [
+      [-123.1601, 49.2736],
+      [-123.1704, 49.2710],
+      [-123.1832, 49.2692],
+      [-123.1988, 49.2690],
+      [-123.2107, 49.2667],
+      [-123.2193, 49.2637],
+      [-123.2268, 49.2613],
+      [-123.2196, 49.2644],
+      [-123.2079, 49.2671],
+      [-123.1918, 49.2686],
+      [-123.1742, 49.2708],
+      [-123.1601, 49.2736]
+    ]
+  },
+  {
+    "id": "false-creek-walk",
+    "name": "False Creek Promenade Walk",
+    "description": "Flat pedestrian-friendly walk along False Creek from Olympic Village to Yaletown.",
+    "distanceMeters": 6100,
+    "estimatedTimeMinutes": 78,
+    "difficulty": "Easy",
+    "activityType": "Walking",
+    "geometry": [
+      [-123.1061, 49.2706],
+      [-123.1126, 49.2713],
+      [-123.1199, 49.2724],
+      [-123.1262, 49.2738],
+      [-123.1328, 49.2747],
+      [-123.1386, 49.2741],
+      [-123.1342, 49.2725],
+      [-123.1267, 49.2711],
+      [-123.1186, 49.2697],
+      [-123.1100, 49.2692],
+      [-123.1061, 49.2706]
+    ]
+  },
+  {
+    "id": "queen-elizabeth-loop",
+    "name": "Queen Elizabeth Park Green Loop",
+    "description": "Urban green-space run connecting Queen Elizabeth Park and surrounding calm streets.",
+    "distanceMeters": 7200,
+    "estimatedTimeMinutes": 47,
+    "difficulty": "Moderate",
+    "activityType": "Running",
+    "geometry": [
+      [-123.1132, 49.2413],
+      [-123.1125, 49.2463],
+      [-123.1107, 49.2498],
+      [-123.1062, 49.2517],
+      [-123.1015, 49.2509],
+      [-123.0983, 49.2477],
+      [-123.0973, 49.2435],
+      [-123.0994, 49.2398],
+      [-123.1042, 49.2378],
+      [-123.1095, 49.2382],
+      [-123.1132, 49.2413]
+    ]
+  },
+  {
+    "id": "pacific-spirit-south",
+    "name": "Pacific Spirit Park South Loop",
+    "description": "Forest trails and gravel paths through Pacific Spirit Regional Park near UBC.",
+    "distanceMeters": 8400,
+    "estimatedTimeMinutes": 95,
+    "difficulty": "Moderate",
+    "activityType": "Hiking",
+    "geometry": [
+      [-123.2340, 49.2540],
+      [-123.2280, 49.2520],
+      [-123.2210, 49.2505],
+      [-123.2140, 49.2515],
+      [-123.2080, 49.2535],
+      [-123.2055, 49.2560],
+      [-123.2100, 49.2585],
+      [-123.2180, 49.2595],
+      [-123.2270, 49.2580],
+      [-123.2330, 49.2555],
+      [-123.2340, 49.2540]
+    ]
+  },
+  {
+    "id": "stanley-rawlings-loop",
+    "name": "Stanley Park Rawlings Trail",
+    "description": "Shaded forest walk connecting Prospect Point viewpoints with quieter interior trails.",
+    "distanceMeters": 4200,
+    "estimatedTimeMinutes": 55,
+    "difficulty": "Easy",
+    "activityType": "Hiking",
+    "geometry": [
+      [-123.1405, 49.3130],
+      [-123.1360, 49.3120],
+      [-123.1310, 49.3105],
+      [-123.1275, 49.3085],
+      [-123.1290, 49.3065],
+      [-123.1335, 49.3055],
+      [-123.1385, 49.3068],
+      [-123.1415, 49.3095],
+      [-123.1420, 49.3115],
+      [-123.1405, 49.3130]
+    ]
+  },
+  {
+    "id": "dear-lake-loop",
+    "name": "Deer Lake Loop Walk",
+    "description": "Easy paved and gravel loop around Deer Lake with city skyline glimpses.",
+    "distanceMeters": 2900,
+    "estimatedTimeMinutes": 38,
+    "difficulty": "Easy",
+    "activityType": "Walking",
+    "geometry": [
+      [-123.0015, 49.2365],
+      [-123.0060, 49.2358],
+      [-123.0105, 49.2355],
+      [-123.0140, 49.2368],
+      [-123.0150, 49.2390],
+      [-123.0125, 49.2408],
+      [-123.0080, 49.2412],
+      [-123.0035, 49.2400],
+      [-123.0015, 49.2365]
+    ]
+  },
+  {
+    "id": "central-valley-greenway-bh",
+    "name": "Central Valley Greenway (Brentwood)",
+    "description": "Separated pedestrian and bike greenway suitable for steady walks or easy jogs.",
+    "distanceMeters": 5600,
+    "estimatedTimeMinutes": 62,
+    "difficulty": "Easy",
+    "activityType": "Pedestrian",
+    "geometry": [
+      [-123.0045, 49.2660],
+      [-123.0120, 49.2650],
+      [-123.0210, 49.2642],
+      [-123.0305, 49.2635],
+      [-123.0390, 49.2628],
+      [-123.0475, 49.2620],
+      [-123.0550, 49.2612],
+      [-123.0620, 49.2605],
+      [-123.0680, 49.2598]
+    ]
+  },
+  {
+    "id": "coal-harbour-promenade",
+    "name": "Coal Harbour Waterfront Walk",
+    "description": "Flat paved promenade from Canada Place toward Stanley Park with marina views.",
+    "distanceMeters": 3800,
+    "estimatedTimeMinutes": 48,
+    "difficulty": "Easy",
+    "activityType": "Pedestrian",
+    "geometry": [
+      [-123.1120, 49.2885],
+      [-123.1180, 49.2900],
+      [-123.1250, 49.2915],
+      [-123.1320, 49.2930],
+      [-123.1385, 49.2945],
+      [-123.1440, 49.2960],
+      [-123.1495, 49.2972],
+      [-123.1540, 49.2980]
+    ]
+  },
+  {
+    "id": "lynn-loop-short",
+    "name": "Lynn Canyon Short Loop",
+    "description": "Classic North Shore forest loop on well-used trails (plan for stairs and roots).",
+    "distanceMeters": 5200,
+    "estimatedTimeMinutes": 72,
+    "difficulty": "Moderate",
+    "activityType": "Hiking",
+    "geometry": [
+      [-123.0180, 49.3340],
+      [-123.0150, 49.3320],
+      [-123.0125, 49.3295],
+      [-123.0110, 49.3268],
+      [-123.0120, 49.3245],
+      [-123.0155, 49.3235],
+      [-123.0195, 49.3248],
+      [-123.0220, 49.3275],
+      [-123.0210, 49.3305],
+      [-123.0180, 49.3340]
+    ]
+  }
+]
