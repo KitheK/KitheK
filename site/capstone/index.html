@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Conductor · FIG. 001 · Capstone stack</title>
+<style>
+:root{--ink:#000;--action:#103dff;--canvas:#fbfbfb;--navy:#0d2137;--orange:#ff8f4a}
+body{margin:0;background:var(--canvas);color:var(--ink);font:16px/1.5 Newsreader,Georgia,serif}
+main{max-width:1060px;margin:0 auto;padding:28px;border:5px double var(--ink);min-height:calc(100vh - 66px)}
+.mono{font-family:"Departure Mono",ui-monospace,monospace;font-size:12px;letter-spacing:.04em}
+h1{font-weight:500;font-style:italic;margin:.2em 0}
+.wrap{display:grid;grid-template-columns:1fr 300px;gap:26px}
+.row{display:flex;gap:10px;justify-content:center;margin:0 0 22px;flex-wrap:wrap;position:relative}
+
+button{font:13px "Departure Mono",ui-monospace,monospace;background:#fff;border:1.3px solid var(--ink);padding:12px 14px;cursor:pointer;min-width:120px}
+button.mem{border-radius:40%/14px}
+button:hover,button.on{background:var(--action);color:#fff;border-color:var(--action)}
+button[data-k=fe]{box-shadow:inset 4px 0 0 var(--orange)}
+.lab{font-size:11px;color:#57534e;text-align:center;margin:-14px 0 8px}
+aside{border-left:1px solid var(--ink);padding-left:20px}
+aside h2{font-weight:500;margin:.2em 0}aside a{color:var(--action)}
+@media(max-width:800px){.wrap{grid-template-columns:1fr}aside{border:0;padding:0}}
+</style></head><body><main>
+<div class="mono" style="color:var(--action)">FIG. 001</div><h1>Capstone stack</h1>
+<p class="mono">Click a room. Each one opens the Libretto chapter that explains it.</p>
+<div class="wrap"><section id="fig"></section><aside id="info"><p class="mono">nothing selected</p></aside></div>
+<p class="mono" style="margin-top:28px">Conductor: COSC 499 capstone · Libretto: <a href="https://499team1.com">499team1.com</a></p>
+</main><script>
+const D={"fe": {"label": "Frontend :5173", "slug": "02-desk", "row": "desk", "num": "02", "title": "The instructor's desk", "stand": "Conductor\u2019s frontend is the room the person sees. The rest of the building is behind the door."}, "kong": {"label": "Kong :8000", "slug": "03-door", "row": "edge", "num": "03", "title": "The door", "stand": "Every HTTP call from the desk arrives at one proxy, and that proxy keeps no database of its own."}, "auth": {"label": "Auth :8002", "slug": "04-asking", "row": "svc", "num": "04", "title": "Who is asking", "stand": "Identity has one owner. The other services ask it, and then they get on with their own work."}, "agent": {"label": "Agentic :8003", "slug": "05-loop", "row": "svc", "num": "05", "title": "The AI harness", "stand": "A ReAct loop, a scope guard, a sanitizer, and a pause before every write. That is the harness, not the model."}, "mcp": {"label": "mcp-canvas", "slug": "06-canvas", "row": "svc", "num": "06", "title": "The only hand on Canvas", "stand": "The model proposes. MCP lists tools. The connector alone speaks REST to the LMS."}, "conn": {"label": "Connector", "slug": "06-canvas", "row": "svc", "num": "06", "title": "The only hand on Canvas", "stand": "The model proposes. MCP lists tools. The connector alone speaks REST to the LMS."}, "notify": {"label": "Notify :8004", "slug": "07-wire", "row": "svc", "num": "07", "title": "The live wire", "stand": "The agent publishes. Redis carries. The notification service is what the browser is actually holding."}, "redis": {"label": "Redis", "slug": "08-kept", "row": "mem", "num": "08", "title": "What is kept", "stand": "Four memories, with different permissions to forget."}, "pg": {"label": "Postgres", "slug": "08-kept", "row": "mem", "num": "08", "title": "What is kept", "stand": "Four memories, with different permissions to forget."}, "ch": {"label": "ClickHouse", "slug": "08-kept", "row": "mem", "num": "08", "title": "What is kept", "stand": "Four memories, with different permissions to forget."}, "vol": {"label": "/data/documents", "slug": "08-kept", "row": "mem", "num": "08", "title": "What is kept", "stand": "Four memories, with different permissions to forget."}, "lms": {"label": "Canvas LMS", "slug": "01-shape", "row": "out", "num": "01", "title": "The shape of it", "stand": "Conductor is the platform. Libretto is this manual. Natural language in; a reviewed Canvas instruction out; student data as the constraint."}, "llm": {"label": "LiteLLM", "slug": "05-loop", "row": "out", "num": "05", "title": "The AI harness", "stand": "A ReAct loop, a scope guard, a sanitizer, and a pause before every write. That is the harness, not the model."}, "mail": {"label": "Resend", "slug": "07-wire", "row": "out", "num": "07", "title": "The live wire", "stand": "The agent publishes. Redis carries. The notification service is what the browser is actually holding."}};
+const rows=[['desk','the instructor’s desk'],['edge','the door'],['svc','services'],['mem','four memories'],['out','outside the building']];
+const fig=document.getElementById('fig');
+for(const [r,lab] of rows){const d=document.createElement('div');d.className='row';
+ for(const [k,v] of Object.entries(D)) if(v.row===r){const b=document.createElement('button');b.textContent=v.label;b.dataset.k=k;if(r==='mem')b.className='mem';b.onclick=()=>show(k);d.appendChild(b);}
+ const l=document.createElement('div');l.className='lab mono';l.textContent=lab;fig.appendChild(d);fig.appendChild(l);}
+function show(k){const v=D[k];document.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+ document.getElementById('info').innerHTML=`<div class="mono" style="color:var(--action)">${v.label}</div><h2>Ch.${v.num} · ${v.title}</h2><p>${v.stand}</p><p><a href="https://499team1.com/chapters/${v.slug}">Read chapter ${v.num} on 499team1.com ›</a></p>`;history.replaceState(null,'','#'+k);}
+if(location.hash&&D[location.hash.slice(1)])show(location.hash.slice(1));
+</script></body></html>

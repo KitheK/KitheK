@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sierra · curated routes</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{--primary:#2C5926;--light:#EAF0E9;--light2:#DCE8DA;--bg:#F6F7F6;--text:#121811;--hint:#5B6B59;--outline:#8FA38C;--pin:#E65100;--sel:#FF9800;--easy:#16a34a}
+@media (prefers-color-scheme:dark){:root{--bg:#161D15;--text:#F9FBF9;--hint:#8FA38C;--light:#243022;--light2:#2c3a2a}}
+*{box-sizing:border-box}html,body{margin:0;height:100%;font:14px/1.45 Roboto,system-ui,sans-serif;background:var(--bg);color:var(--text)}
+.app{display:grid;grid-template-columns:340px 1fr;height:100%;border:6px double var(--primary)}
+aside{overflow:auto;padding:18px;border-right:1px solid var(--primary)}
+h1{margin:0;color:var(--primary);font-size:26px}@media (prefers-color-scheme:dark){h1{color:#9fd393}}
+.sub{color:var(--hint);margin:0 0 14px}
+.card{background:var(--bg);border:1px solid var(--light2);border-radius:16px;padding:12px 14px;margin:0 0 10px;cursor:pointer}
+.card.on{border-color:var(--sel);box-shadow:0 0 0 2px var(--sel) inset}
+.card h3{margin:0 0 4px;font-size:15px;font-weight:500}.card p{margin:0 0 8px;color:var(--hint);font-size:12.5px}
+.chip{display:inline-block;padding:2px 9px;border-radius:12px;background:var(--light);font-size:12px;margin-right:4px}
+.d-Easy{color:var(--easy)}.d-Moderate{color:var(--primary)}@media (prefers-color-scheme:dark){.d-Moderate{color:#9fd393}}
+#map{height:100%}
+@media (max-width:760px){.app{grid-template-columns:1fr;grid-template-rows:45% 55%}aside{order:2}}
+</style></head><body>
+<div class="app"><aside><h1>Sierra</h1><p class="sub">Discover · curated routes from <code>curated_routes.json</code></p><div id="list"></div>
+<p class="sub" style="margin-top:16px"><a href="https://github.com/KitheK/Sierra">KitheK/Sierra</a> · the Android app uses Mapbox; this page uses OpenStreetMap tiles (no token).</p></aside>
+<div id="map"></div></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const map=L.map('map',{zoomControl:true});
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
+const dark=matchMedia('(prefers-color-scheme:dark)').matches;
+if(dark)document.querySelector('#map').style.filter='invert(.92) hue-rotate(180deg) saturate(.4) brightness(.9)';
+fetch('routes.json').then(r=>r.json()).then(data=>{
+  const routes=Array.isArray(data)?data:data.routes;const layers={};const list=document.getElementById('list');const all=[];
+  routes.forEach(r=>{const ll=r.geometry.map(([lo,la])=>[la,lo]);all.push(...ll);
+    const line=L.polyline(ll,{color:'#2C5926',weight:5,opacity:.9}).addTo(map);
+    const pin=L.circleMarker(ll[0],{radius:6,color:'#fff',weight:2,fillColor:'#E65100',fillOpacity:1}).addTo(map).bindTooltip(r.name);
+    layers[r.id]={line,ll};
+    const c=document.createElement('div');c.className='card';c.id='c-'+r.id;
+    c.innerHTML=`<h3>${r.name}</h3><p>${r.description}</p><span class="chip d-${r.difficulty}">${r.difficulty}</span><span class="chip">${(r.distanceMeters/1000).toFixed(1)} km</span><span class="chip">${r.estimatedTimeMinutes} min</span><span class="chip">${r.activityType}</span>`;
+    c.onclick=()=>select(r.id);line.on('click',()=>select(r.id));pin.on('click',()=>select(r.id));list.appendChild(c);});
+  function select(id){for(const k in layers)layers[k].line.setStyle({color:'#2C5926',weight:5});const L_=layers[id];if(!L_)return;
+    L_.line.setStyle({color:'#FF9800',weight:7}).bringToFront();map.fitBounds(L.latLngBounds(L_.ll),{padding:[40,40]});
+    document.querySelectorAll('.card').forEach(e=>e.classList.toggle('on',e.id==='c-'+id));document.getElementById('c-'+id).scrollIntoView({block:'nearest'});history.replaceState(null,'','#'+id);}
+  map.fitBounds(L.latLngBounds(all),{padding:[30,30]});const h=location.hash.slice(1);if(h)select(h);
+});
+</script></body></html>
